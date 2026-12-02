@@ -1,0 +1,126 @@
+/* ============================================================================
+   Demo hareket katmanı — dört demonun ortak animasyon dili.
+
+   Kurallar:
+   - Yalnızca transform, opacity ve stroke-dashoffset canlandırılır; bunlar
+     birleştiricide çalışır, düzen hesabı tetiklemez.
+   - Hiçbir animasyon içeriği okunamaz hâle getirmez: her şey son durumunda
+     görünür kalır (both/forwards), yarıda kesilse bile boş ekran olmaz.
+   - prefers-reduced-motion açıkken tamamı kapanır.
+   ========================================================================= */
+
+.dk {
+  --dk-ease: cubic-bezier(.22, 1, .36, 1);
+  --dk-ease-soft: cubic-bezier(.4, 0, .2, 1);
+  --dk-fast: 260ms;
+  --dk-base: 420ms;
+  --dk-slow: 680ms;
+}
+
+/* --------------------------------------------------------------- girişler */
+
+@keyframes dk-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@keyframes dk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dk-slide-l { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes dk-pop { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: none; } }
+
+/* Gecikme sırası: --dk-i kaçıncı öğe olduğunu söyler */
+.dk-rise,
+.dk-fade,
+.dk-pop,
+.dk-slide {
+  animation-duration: var(--dk-base);
+  animation-timing-function: var(--dk-ease);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--dk-i, 0) * var(--dk-step, 45ms));
+}
+
+.dk-rise { animation-name: dk-rise; }
+.dk-fade { animation-name: dk-fade; }
+.dk-pop { animation-name: dk-pop; }
+.dk-slide { animation-name: dk-slide-l; }
+
+/* Tablo satırları: çok öğe olduğu için adım daha kısa ve bir yerden sonra sabit */
+.dk-row {
+  animation: dk-rise var(--dk-fast) var(--dk-ease) both;
+  animation-delay: calc(min(var(--dk-i, 0), 12) * 28ms);
+}
+
+/* ------------------------------------------------------- değer değişimleri */
+
+/* Sayı güncellendiğinde kısa bir vurgu: değerin değiştiği fark edilsin */
+@keyframes dk-flash {
+  0% { transform: translate3d(0, -4px, 0); opacity: .35; }
+  100% { transform: none; opacity: 1; }
+}
+
+.dk-tick { animation: dk-flash var(--dk-fast) var(--dk-ease) both; }
+
+/* Canlı sayaç: saniyede bir değişen rakamlar zıplamasın diye sabit genişlik */
+.dk-num { font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------- durumlar */
+
+/* Kritik durum halkası — dışa doğru sönen tek bir dalga */
+@keyframes dk-pulse {
+  0% { transform: scale(1); opacity: .55; }
+  70%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+.dk-pulse { position: relative; }
+
+.dk-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px currentColor;
+  animation: dk-pulse 2.4s var(--dk-ease) infinite;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- grafik */
+
+/* Çizgi soldan sağa çizilir; dolgu arkasından belirir */
+@keyframes dk-draw { from { stroke-dashoffset: var(--dk-len, 1200); } to { stroke-dashoffset: 0; } }
+
+.dk-draw {
+  stroke-dasharray: var(--dk-len, 1200);
+  animation: dk-draw var(--dk-slow) var(--dk-ease-soft) both;
+}
+
+.dk-area { animation: dk-fade var(--dk-slow) var(--dk-ease-soft) 180ms both; }
+
+/* Sütun yükseklikleri tabandan büyür */
+@keyframes dk-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.dk-bar {
+  transform-origin: 50% 100%;
+  animation: dk-grow var(--dk-base) var(--dk-ease) both;
+  animation-delay: calc(var(--dk-i, 0) * 34ms);
+}
+
+/* ---------------------------------------------------------------- geçişler */
+
+/* Panel içeriği rota değişiminde yerinde tazelenir */
+@keyframes dk-swap { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+
+.dk-swap { animation: dk-swap var(--dk-base) var(--dk-ease) both; }
+
+/* İlerleme çubuğu: genişlik yerine ölçek, düzen hesabı tetiklemesin */
+.dk-meter {
+  transform-origin: 0 50%;
+  transition: transform var(--dk-slow) var(--dk-ease);
+}
+
+/* --------------------------------------------------- hareket azaltma */
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-rise, .dk-fade, .dk-pop, .dk-slide, .dk-row,
+  .dk-tick, .dk-draw, .dk-area, .dk-bar, .dk-swap {
+    animation: none !important;
+  }
+  .dk-pulse::after { animation: none !important; opacity: 0; }
+  .dk-meter { transition: none !important; }
+  .dk-draw { stroke-dasharray: none; }
+}

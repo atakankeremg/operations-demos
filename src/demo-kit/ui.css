@@ -1,0 +1,239 @@
+/* ============================================================================
+   Demo arayüz kiti — ortak form kontrolleri.
+
+   Her demo kendi paletini bu değişkenlerden verir; varsayılanlar nötr kalır ki
+   değişken tanımlanmasa bile kontrol okunabilir görünsün.
+   ========================================================================= */
+
+.dk {
+  --dk-surface: #ffffff;
+  --dk-surface-2: #f7f7f5;
+  --dk-text: #1b2430;
+  --dk-text-2: #5a6775;
+  --dk-line: #e2e5ea;
+  --dk-accent: #3f6ea8;
+  --dk-accent-soft: rgba(63, 110, 168, .1);
+  --dk-radius: 9px;
+  --dk-field-h: 38px;
+}
+
+/* Odak halkası: bütün demolarda aynı, her zaman görünür.
+   :focus-visible kullanılır — fareyle tıklayana halka çıkmaz. */
+.dk :focus-visible {
+  outline: 2px solid var(--dk-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------- Select */
+
+.dk-select { position: relative; display: inline-grid; gap: 5px; min-width: 0; }
+
+.dk-select__label {
+  color: var(--dk-text-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.dk-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: var(--dk-field-h);
+  padding: 0 11px 0 13px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-radius);
+  background: var(--dk-surface);
+  color: var(--dk-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .16s, background-color .16s;
+}
+
+.dk-select__trigger:hover { border-color: var(--dk-text-2); }
+.dk-select.is-open .dk-select__trigger { border-color: var(--dk-accent); background: var(--dk-surface); }
+.dk-select.is-disabled .dk-select__trigger { opacity: .55; cursor: not-allowed; }
+
+/* Ok, panel açıkken ters döner: durum tek bakışta okunur */
+.dk-select__trigger svg { flex: none; color: var(--dk-text-2); transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+.dk-select.is-open .dk-select__trigger svg { transform: rotate(180deg); color: var(--dk-accent); }
+.dk-select__placeholder { color: var(--dk-text-2); }
+
+.dk-select__panel {
+  /* Panel body'ye taşınır (bkz. ui.tsx): konumu tetikleyiciden ölçülüp satır
+     içi yazılır, böylece kaydırılan form ve diyaloglarda kırpılmaz.
+     Katman sayısı demo diyaloglarının (150) üzerinde kalır. */
+  position: fixed;
+  z-index: 10030;
+  /* Panel içeriğine göre genişler ama tetikleyiciden dar olmaz:
+     seçenek metni satır sarmasın. */
+  width: max-content;
+  max-width: 320px;
+  max-height: 264px;
+  padding: 5px;
+  border: 1px solid var(--dk-line);
+  border-radius: calc(var(--dk-radius) + 2px);
+  background: var(--dk-surface);
+  box-shadow: 0 16px 38px rgba(20, 28, 38, .16), 0 2px 6px rgba(20, 28, 38, .06);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dk-select__panel.is-wide { min-width: 248px; }
+
+.dk-select__option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: calc(var(--dk-radius) - 2px);
+  color: var(--dk-text);
+  font-size: var(--dk-font, 13px);
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.dk-select__option > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-select__option small { color: var(--dk-text-2); font-size: 11px; white-space: nowrap; }
+.dk-select__option svg { flex: none; color: var(--dk-accent); }
+.dk-select__option[data-active="true"] { background: var(--dk-surface-2); }
+.dk-select__option.is-selected { font-weight: 650; }
+.dk-select__option.is-disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- alanlar */
+
+.dk-field { display: grid; gap: 6px; min-width: 0; }
+
+.dk-field__label {
+  color: var(--dk-text-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.dk-field__box {
+  display: flex;
+  align-items: center;
+  height: var(--dk-field-h);
+  padding: 0 12px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-radius);
+  background: var(--dk-surface);
+  transition: border-color .16s, box-shadow .16s;
+}
+
+.dk-field__box:focus-within { border-color: var(--dk-accent); box-shadow: 0 0 0 3px var(--dk-accent-soft); }
+
+.dk-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--dk-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Odak kutunun kendisinde gösteriliyor; girdiye ayrıca çizgi çizilmez,
+   yoksa iç içe iki halka görünür. */
+.dk-field__input:focus,
+.dk-field__input:focus-visible { outline: none; }
+.dk-field__input::placeholder { color: var(--dk-text-2); font-weight: 450; }
+
+/* Tarayıcının sayı ok tuşları: ürün görünümünü bozuyor, kaldırıldı */
+.dk-field__input::-webkit-outer-spin-button,
+.dk-field__input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.dk-field__input[type="number"] { appearance: textfield; }
+
+/* Tarih alanında takvim simgesi tema rengini alır */
+.dk-field__box.is-date .dk-field__input::-webkit-calendar-picker-indicator {
+  opacity: .55;
+  cursor: pointer;
+  transition: opacity .16s;
+}
+
+.dk-field__box.is-date:hover .dk-field__input::-webkit-calendar-picker-indicator { opacity: 1; }
+
+.dk-field__affix { flex: none; padding-right: 7px; color: var(--dk-text-2); font-size: 13px; font-weight: 600; }
+.dk-field__affix.is-suffix { padding: 0 0 0 7px; }
+.dk-field__hint { color: var(--dk-text-2); font-size: 11.5px; }
+
+/* ------------------------------------------------------------ boş durumlar */
+
+.dk-empty {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 34px 22px;
+  color: var(--dk-text-2);
+  text-align: center;
+}
+
+.dk-empty svg { color: var(--dk-line); }
+.dk-empty b { color: var(--dk-text); font-size: 14px; font-weight: 620; }
+.dk-empty p { max-width: 42ch; margin: 0; font-size: 12.5px; line-height: 1.5; }
+
+/* --------------------------------------------------------------- iskelet */
+
+.dk-skeleton { display: grid; gap: 9px; padding: 16px 18px; }
+
+.dk-skeleton i {
+  display: block;
+  height: 13px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--dk-surface-2) 0%, var(--dk-line) 50%, var(--dk-surface-2) 100%);
+  background-size: 200% 100%;
+  animation: dk-shimmer 1.3s linear infinite;
+  animation-delay: calc(var(--dk-i, 0) * 90ms);
+}
+
+/* Satırlar aynı boyda olmaz: gerçek içeriğin ritmi taklit edilir */
+.dk-skeleton i:nth-child(3n) { width: 72%; }
+.dk-skeleton i:nth-child(3n + 2) { width: 88%; }
+
+@keyframes dk-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-skeleton i { animation: none; background: var(--dk-surface-2); }
+  .dk-select__trigger svg { transition: none; }
+}
+
+/* --------------------------------------------------------- tablo sıralama */
+
+.dk-th { padding: 0 !important; }
+.dk-th.is-right .dk-sort { justify-content: flex-end; }
+
+.dk-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .16s;
+}
+
+.dk-sort svg { flex: none; opacity: .3; transition: opacity .16s, color .16s; }
+.dk-sort:hover svg { opacity: .7; }
+.dk-sort.is-active { color: var(--dk-accent); }
+.dk-sort.is-active svg { opacity: 1; color: var(--dk-accent); }
